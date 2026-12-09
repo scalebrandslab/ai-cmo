@@ -200,7 +200,9 @@ State is fetched with TanStack Query; mutations invalidate the matching query ke
 | `GEMINI_API_KEY` / `GOOGLE_AI_API_KEY` | Gemini fallback for `llm.py` when no OpenAI key |
 | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | Reddit official API (audit + reply search) |
 | `REDDIT_USERNAME`, `REDDIT_PASSWORD` | Reddit posting (approved replies only) |
-| `TWITTER_BEARER_TOKEN` | X stats + X search |
+| `TWITTER_BEARER_TOKEN` | X stats + X search; Social Media Audit public X metrics |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | LinkedIn app for the Social Media Audit (Community Management API, OAuth) |
+| `LINKEDIN_REDIRECT_URI`, `LINKEDIN_SCOPES`, `LINKEDIN_API_VERSION` | optional overrides (defaults: `<host>/api/v1/linkedin/callback`, `r_organization_social rw_organization_admin`, `202611`) |
 | `TWITTER_API_KEY/SECRET`, `TWITTER_ACCESS_TOKEN/SECRET` | X posting (approved replies only) |
 | `YOUTUBE_API_KEY` | richer YouTube stats |
 | `TAVILY_API_KEY` | web search; X search fallback |
@@ -212,7 +214,42 @@ Secrets live in `.env` (gitignored) or the Settings dialog (stored in the local 
 
 ## 8. Testing approach
 
+Run the automated suite with `pip install -e ".[dev]"` then `pytest` (uses a throwaway SQLite DB and no real keys).
+Current suite: `tests/test_sma_*.py` — Social Media Audit maths, scoring, service (cache, manual fallback,
+unavailable platforms, competitors, export) and API (validation, competitor limit, run queuing, LinkedIn state checks).
+
 - **Unit:** social link extraction (profile vs share links, JSON-LD), metric maths, JSON extraction from model output, provider resolution.
 - **API:** FastAPI `TestClient` against a temp SQLite DB, with `llm.chat_completion` and network fetchers replaced by fakes; covers migrations from an old schema, every growth endpoint, the "no AI key" error, de-duplication of reply drafts, and that approving without `AICMO_AUTO_PUBLISH` leaves the reply pending.
 - **UI:** Playwright drives the built SPA against a fake-LLM server: add company with links, audit + manual entry, blog approve/publish, reply drafting → Review & Publish, LinkedIn PDF download (page count = slides), client ICP audit.
 - **Live checks:** link discovery and YouTube stats on public sites.
+
+## 9. Social Media Audit module
+
+Full analysis, design, scoring rules and required API permissions: [social-media-audit.md](social-media-audit.md).
+
+| Layer | Files |
+|---|---|
+| Pure maths / scoring | `aicmo/sma/metrics.py`, `aicmo/sma/scoring.py` |
+| Data collection (official APIs) | `aicmo/sma/fetchers.py` (Reddit via the existing `reddit_get` client, X v2, LinkedIn Rest.li) |
+| LinkedIn OAuth | `aicmo/sma/linkedin.py` |
+| Orchestration + AI | `aicmo/sma/service.py` (6-hour snapshot cache, manual fallback, one grounded `chat_json` call) |
+| Export | `aicmo/sma/report.py` (Markdown, HTML, PDF via Playwright) |
+| Background task | `aicmo/background/executors/sma.py` (kind `social_media_audit`) |
+| Storage | `aicmo/storage/sma.py`; tables `sma_snapshots`, `sma_audits`, `sma_competitors` (migration 16) |
+| API | `aicmo/web/routers/social_media_audit.py` |
+| UI | `frontend/src/pages/SocialMediaAuditPage.tsx`, `frontend/src/components/sma/*`, `frontend/src/api/sma.ts` |
+
+API:
+
+| Method & path | Purpose |
+|---|---|
+| `GET /api/v1/projects/{id}/social-media-audit` | latest audit, running audit, history, competitors, connection status |
+| `POST /api/v1/projects/{id}/social-media-audit/run` | `{range_days: 7\|30\|90, force_refresh}` → queues a background audit (202) |
+| `GET /api/v1/social-media-audit/{audit_id}` | one audit with full result |
+| `GET /api/v1/social-media-audit/{audit_id}/export?format=pdf\|md\|json` | download report |
+| `POST /api/v1/projects/{id}/social-media-audit/manual` | manual numbers for a platform without API access |
+| `GET/POST/DELETE /api/v1/projects/{id}/social-media-audit/competitors[/{cid}]` | up to 5 competitor profile URLs |
+| `GET /api/v1/social-media-audit/connections` | per-platform connection state |
+| `GET /api/v1/linkedin/connect`, `GET /api/v1/linkedin/callback`, `POST /api/v1/linkedin/disconnect` | LinkedIn OAuth |
+
+The project tab **Grow → Social Audit** now opens this dashboard. Client pages keep the earlier simple per-account audit.

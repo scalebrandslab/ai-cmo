@@ -434,6 +434,13 @@ export interface AISettings {
   // Twitter
   twitter_configured: boolean;
   twitter_api_key_masked: string;
+  twitter_bearer_set?: boolean;
+  twitter_bearer_masked?: string;
+  x_oauth_app_configured?: boolean;
+  x_client_id_masked?: string;
+  // LinkedIn app (Social Media Audit)
+  linkedin_app_configured?: boolean;
+  linkedin_client_id_masked?: string;
   // GEO
   anthropic_key_set: boolean;
   anthropic_key_masked: string;

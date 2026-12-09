@@ -115,6 +115,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   useEscapeKey(onClose);
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [status, setStatus] = useState<AISettings | null>(null);
 
   // ── User-local keys (stored in browser localStorage) ──
@@ -136,6 +137,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [twitterApiSecret, setTwitterApiSecret] = useState("");
   const [twitterAccessToken, setTwitterAccessToken] = useState("");
   const [twitterAccessSecret, setTwitterAccessSecret] = useState("");
+  const [twitterBearer, setTwitterBearer] = useState("");
+  const [xClientId, setXClientId] = useState("");
+  const [xClientSecret, setXClientSecret] = useState("");
+  const [linkedinClientId, setLinkedinClientId] = useState("");
+  const [linkedinClientSecret, setLinkedinClientSecret] = useState("");
   const [geoChatgpt, setGeoChatgpt] = useState(false);
   const [dataforseoLogin, setDataforseoLogin] = useState("");
   const [dataforseoPassword, setDataforseoPassword] = useState("");
@@ -175,6 +181,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const handleSave = async () => {
     setLoading(true);
     setSaved(false);
+    setSaveError("");
     try {
       // 1. Save user-local keys to localStorage
       const newKeys: UserKeys = {};
@@ -198,6 +205,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         TWITTER_API_SECRET: twitterApiSecret || undefined,
         TWITTER_ACCESS_TOKEN: twitterAccessToken || undefined,
         TWITTER_ACCESS_SECRET: twitterAccessSecret || undefined,
+        TWITTER_BEARER_TOKEN: twitterBearer || undefined,
+        X_CLIENT_ID: xClientId || undefined,
+        X_CLIENT_SECRET: xClientSecret || undefined,
+        LINKEDIN_CLIENT_ID: linkedinClientId || undefined,
+        LINKEDIN_CLIENT_SECRET: linkedinClientSecret || undefined,
         AICMO_GEO_CHATGPT: geoChatgpt ? "1" : "0",
         DATAFORSEO_LOGIN: dataforseoLogin || undefined,
         DATAFORSEO_PASSWORD: dataforseoPassword || undefined,
@@ -218,6 +230,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       setTwitterApiSecret("");
       setTwitterAccessToken("");
       setTwitterAccessSecret("");
+      setTwitterBearer("");
+      setXClientId("");
+      setXClientSecret("");
+      setLinkedinClientId("");
+      setLinkedinClientSecret("");
       setDataforseoLogin("");
       setDataforseoPassword("");
       setSmtpPass("");
@@ -226,6 +243,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       setStatus(s);
       window.dispatchEvent(new CustomEvent("aicmo:settings-changed"));
       setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      setSaveError(err instanceof Error ? `Couldn't save: ${err.message}` : "Couldn't save settings. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -316,6 +335,27 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             <Field label={t("settings.twitterAccessToken")} type="password" placeholder="Access Token" value={twitterAccessToken} onChange={setTwitterAccessToken} />
             <Field label={t("settings.twitterAccessSecret")} type="password" placeholder="Access Token Secret" value={twitterAccessSecret} onChange={setTwitterAccessSecret} />
             <p className="text-[10px] text-slate-400">{t("settings.twitterHint")}</p>
+            {status?.twitter_bearer_set ? <p className="text-[11px] text-emerald-600">{t("settings.twitterBearerSet")} ({status.twitter_bearer_masked})</p> : null}
+            <Field label={t("settings.twitterBearer")} type="password" placeholder="Bearer Token" value={twitterBearer} onChange={setTwitterBearer} />
+            <p className="text-[10px] text-slate-400">{t("settings.twitterBearerHint")}</p>
+            {status?.x_oauth_app_configured ? <p className="text-[11px] text-emerald-600">{t("settings.xOauthSet")} ({status.x_client_id_masked})</p> : null}
+            <Field label={t("settings.xClientId")} type="password" placeholder="OAuth 2.0 Client ID" value={xClientId} onChange={setXClientId} />
+            <Field label={t("settings.xClientSecret")} type="password" placeholder="OAuth 2.0 Client Secret" value={xClientSecret} onChange={setXClientSecret} />
+            <p className="text-[10px] text-slate-400">{t("settings.xOauthHint")}</p>
+          </Section>
+
+          {/* ── LinkedIn app (Social Media Audit) ── */}
+          <Section title={t("settings.linkedinSection")} defaultOpen={false}>
+            {status && (
+              <StatusBadge
+                ok={!!status.linkedin_app_configured}
+                okText={`${t("settings.linkedinConfigured")} (${status.linkedin_client_id_masked})`}
+                noText={t("settings.linkedinNotConfigured")}
+              />
+            )}
+            <Field label={t("settings.linkedinClientId")} type="password" placeholder="Client ID" value={linkedinClientId} onChange={setLinkedinClientId} />
+            <Field label={t("settings.linkedinClientSecret")} type="password" placeholder="Client Secret" value={linkedinClientSecret} onChange={setLinkedinClientSecret} />
+            <p className="text-[10px] text-slate-400">{t("settings.linkedinHint")}</p>
           </Section>
 
           {/* ── GEO Detection ── */}
@@ -406,7 +446,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </Section>
         </div>
 
-        <div className="mt-6 flex justify-end gap-2">
+        {/* Sticky footer: Save stays visible however far the dialog is scrolled. */}
+        <div className="sticky bottom-0 -mx-6 -mb-6 mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-white/95 px-6 py-4 backdrop-blur">
+          {saveError ? <p className="mr-auto text-xs text-red-600" role="alert">{saveError}</p> : null}
           <button
             onClick={onClose}
             className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"

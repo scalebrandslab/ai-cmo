@@ -39,6 +39,11 @@ async def api_v1_settings_get():
     twitter_api_secret = await _get_setting("TWITTER_API_SECRET")
     twitter_access_token = await _get_setting("TWITTER_ACCESS_TOKEN")
     twitter_access_secret = await _get_setting("TWITTER_ACCESS_SECRET")
+    twitter_bearer = await _get_setting("TWITTER_BEARER_TOKEN")
+    x_client_id = await _get_setting("X_CLIENT_ID")
+    # LinkedIn app (Social Media Audit; tokens themselves are never returned)
+    linkedin_client_id = await _get_setting("LINKEDIN_CLIENT_ID")
+    linkedin_client_secret = await _get_setting("LINKEDIN_CLIENT_SECRET")
     # GEO platforms
     anthropic_key = await _get_setting("ANTHROPIC_API_KEY")
     google_ai_key = await _get_setting("GOOGLE_AI_API_KEY")
@@ -70,6 +75,13 @@ async def api_v1_settings_get():
         # Twitter
         "twitter_configured": bool(twitter_api_key and twitter_api_secret and twitter_access_token and twitter_access_secret),
         "twitter_api_key_masked": _mask_key(twitter_api_key),
+        "twitter_bearer_set": bool(twitter_bearer),
+        "twitter_bearer_masked": _mask_key(twitter_bearer),
+        "x_oauth_app_configured": bool(x_client_id),
+        "x_client_id_masked": _mask_key(x_client_id),
+        # LinkedIn app
+        "linkedin_app_configured": bool(linkedin_client_id and linkedin_client_secret),
+        "linkedin_client_id_masked": _mask_key(linkedin_client_id),
         # GEO
         "anthropic_key_set": bool(anthropic_key),
         "anthropic_key_masked": _mask_key(anthropic_key),
@@ -104,6 +116,10 @@ _ALL_SETTING_KEYS = (
     "AICMO_AUTO_PUBLISH",
     # Twitter
     "TWITTER_API_KEY", "TWITTER_API_SECRET", "TWITTER_ACCESS_TOKEN", "TWITTER_ACCESS_SECRET",
+    "TWITTER_BEARER_TOKEN",
+    "X_CLIENT_ID", "X_CLIENT_SECRET",
+    # LinkedIn app (Social Media Audit)
+    "LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET",
     # GEO
     "ANTHROPIC_API_KEY", "GOOGLE_AI_API_KEY", "AICMO_GEO_CHATGPT",
     # SEO

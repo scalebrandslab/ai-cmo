@@ -583,6 +583,48 @@ _GROWTH_TABLES: tuple[str, ...] = (
 )
 _SCHEMA = _SCHEMA + "\n" + ";\n".join(_GROWTH_TABLES) + ";\n"
 
+# Social Media Audit module (snapshot cache, audit history, competitor profiles).
+_SMA_TABLES: tuple[str, ...] = (
+    """CREATE TABLE IF NOT EXISTS sma_snapshots (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id INTEGER NOT NULL REFERENCES projects(id),
+        competitor_id INTEGER,
+        platform TEXT NOT NULL,
+        url TEXT NOT NULL,
+        source TEXT NOT NULL DEFAULT 'api',
+        data_json TEXT NOT NULL DEFAULT '{}',
+        synced_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_sma_snapshots_lookup ON sma_snapshots(project_id, platform, url, synced_at DESC)",
+    """CREATE TABLE IF NOT EXISTS sma_audits (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id INTEGER NOT NULL REFERENCES projects(id),
+        status TEXT NOT NULL DEFAULT 'queued',
+        range_days INTEGER NOT NULL DEFAULT 30,
+        range_start TEXT NOT NULL DEFAULT '',
+        range_end TEXT NOT NULL DEFAULT '',
+        task_id TEXT,
+        overall_score INTEGER,
+        provisional INTEGER NOT NULL DEFAULT 1,
+        result_json TEXT NOT NULL DEFAULT '{}',
+        error TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        completed_at TEXT
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_sma_audits_project ON sma_audits(project_id, created_at DESC)",
+    """CREATE TABLE IF NOT EXISTS sma_competitors (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id INTEGER NOT NULL REFERENCES projects(id),
+        platform TEXT NOT NULL,
+        url TEXT NOT NULL,
+        handle TEXT NOT NULL DEFAULT '',
+        label TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE(project_id, url)
+    )""",
+)
+_SCHEMA = _SCHEMA + "\n" + ";\n".join(_SMA_TABLES) + ";\n"
+
 # ---------------------------------------------------------------------------
 # Versioned migrations — each entry is (version, description, sql_list).
 # Runs once per version; progress tracked in ``schema_version`` table.
@@ -698,6 +740,7 @@ _MIGRATIONS: list[tuple[int, str, list[str]]] = [
         "ALTER TABLE projects ADD COLUMN social_links TEXT NOT NULL DEFAULT '{}'",
     ]),
     (15, "growth tables: social audits, content items, linkedin topics, clients", list(_GROWTH_TABLES)),
+    (16, "social media audit: snapshots, audits, competitors", list(_SMA_TABLES)),
 ]
 
 _LATEST_VERSION = _MIGRATIONS[-1][0]

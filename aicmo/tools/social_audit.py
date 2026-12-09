@@ -166,8 +166,8 @@ async def reddit_get(path: str, params: dict | None = None):
 class RedditBlocked(RuntimeError):
     def __init__(self) -> None:
         super().__init__(
-            "Reddit blocked anonymous access. Add REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET "
-            "(free at reddit.com/prefs/apps) in Settings or .env, or enter the numbers manually."
+            "Reddit only shares data with registered apps. Create a free app at reddit.com/prefs/apps and add its "
+            "Client ID and Secret in Settings → Reddit, or use 'Enter numbers manually' below."
         )
 
 

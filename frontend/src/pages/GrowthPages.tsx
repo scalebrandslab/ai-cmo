@@ -8,6 +8,7 @@ import {
   getLinkedIn, listBlogs, listReplies, updateContent, type ContentItem,
 } from "../api/growth";
 import { SocialAuditPanel } from "../components/growth/SocialAuditPanel";
+import { XComposer } from "../components/growth/XComposer";
 import { Button, Card, ErrorText, Note, ProjectGrowthLayout, fmtDate, inputClass } from "../components/growth/ui";
 import type { Project } from "../types";
 
@@ -52,6 +53,7 @@ function RepliesBody({ project }: { project: Project }) {
   const result = find.data;
   return (
     <>
+      <XComposer projectId={project.id} />
       <Card title="Reddit & X replies" actions={<Button onClick={() => find.mutate()} loading={find.isPending}>Find posts and draft replies</Button>}>
         <p className="text-sm text-slate-600">
           Finds recent posts where your ideal customers ask for help, and drafts genuinely helpful replies. Your product

@@ -165,3 +165,7 @@ graph LR
 | Observability | Python logging, task events table | No metrics/tracing stack |
 
 Scaling path (see README "Scaling to 100k DAU"): Postgres, a real queue (Celery/Temporal), separate worker and browser fleets, object storage for artifacts, and an LLM proxy.
+
+## Social Media Audit module
+
+An AI-powered audit of a company's LinkedIn, X and Reddit presence. It runs as a background task, reads official APIs only (with a 6-hour cache), compares up to 5 competitors using public data, scores the presence out of 100 across five weighted categories (provisional when data is missing), asks the AI engine for grounded recommendations and a 30-day plan, keeps an audit history, and exports PDF/Markdown/JSON. See [social-media-audit.md](social-media-audit.md) and LLD §9.
