@@ -1,4 +1,5 @@
 import { useI18n } from "../../i18n";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 export function ConfirmDialog({
   title,
@@ -12,6 +13,7 @@ export function ConfirmDialog({
   onCancel: () => void;
 }) {
   const { t } = useI18n();
+  useEscapeKey(onCancel);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">

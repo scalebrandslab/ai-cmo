@@ -292,7 +292,7 @@ export function ProjectCommandCenter({
           </div>
         </div>
 
-        <div className="mt-5 grid gap-4 lg:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <SummaryCard
             label={t("command.changedToday")}
             value={surfaceUpdates}
@@ -326,7 +326,7 @@ export function ProjectCommandCenter({
           </p>
           <p className="mt-2 text-sm text-slate-600">{t("agents.subtitle")}</p>
         </div>
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {agentCards.map(({ key, ...card }) => (
             <AgentCard
               key={key}

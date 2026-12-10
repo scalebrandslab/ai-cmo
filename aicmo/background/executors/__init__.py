@@ -5,9 +5,11 @@ from __future__ import annotations
 from .graph import run_graph_expansion_executor
 from .report import run_report_executor
 from .scan import run_scan_executor
+from .sma import run_sma_executor
 
 __all__ = [
     "run_scan_executor",
     "run_report_executor",
     "run_graph_expansion_executor",
+    "run_sma_executor",
 ]

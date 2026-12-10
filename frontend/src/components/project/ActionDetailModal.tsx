@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Info, MessageSquare } from "lucide-react";
 import { useI18n } from "../../i18n";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 interface ActionDetailModalProps {
   item: {
@@ -21,6 +22,7 @@ export function ActionDetailModal({
   onDiscuss,
 }: ActionDetailModalProps) {
   const { t } = useI18n();
+  useEscapeKey(onClose, isOpen);
 
   if (!item) return null;
 

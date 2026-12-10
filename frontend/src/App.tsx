@@ -5,6 +5,9 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { ProjectPage } from "./pages/ProjectPage";
 import { ApprovalsPage } from "./pages/ApprovalsPage";
 import { BrandKitPage } from "./pages/BrandKitPage";
+import { BlogsPage, LinkedInPage, RepliesPage } from "./pages/GrowthPages";
+import { SocialMediaAuditPage } from "./pages/SocialMediaAuditPage";
+import { ClientsPage } from "./pages/ClientsPage";
 
 
 
@@ -47,6 +50,11 @@ function AppRoutes() {
                 <Route path="/projects/:id" element={<ProjectPage />} />
                 <Route path="/projects/:id/reports" element={<ReportsPage />} />
                 <Route path="/projects/:id/brand-kit" element={<BrandKitPage />} />
+                <Route path="/projects/:id/social" element={<SocialMediaAuditPage />} />
+                <Route path="/projects/:id/replies" element={<RepliesPage />} />
+                <Route path="/projects/:id/linkedin" element={<LinkedInPage />} />
+                <Route path="/projects/:id/blogs" element={<BlogsPage />} />
+                <Route path="/clients" element={<ClientsPage />} />
                 <Route
                   path="/projects/:id/performance"
                   element={<PerformancePage />}

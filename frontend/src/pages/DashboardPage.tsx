@@ -8,7 +8,11 @@ import { SkeletonCard } from "../components/common/SkeletonCard";
 import { ProjectCard } from "../components/dashboard/ProjectCard";
 import { AnalysisDialog } from "../components/monitors/AnalysisDialog";
 import { useI18n } from "../i18n";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { AddCompanyForm } from "../components/dashboard/AddCompanyForm";
+import { SocialLinksFields, cleanSocialLinks } from "../components/social/SocialLinksFields";
+import type { SocialLinks } from "../types";
+import { normalizeUrl, urlInputProps } from "../utils/url";
 import { GlobalOverview } from "../components/dashboard/GlobalOverview";
 import { InsightBanner } from "../components/dashboard/InsightBanner";
 import { ProjectCarousel } from "../components/dashboard/ProjectCarousel";
@@ -21,6 +25,8 @@ export function DashboardPage() {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [selectedTaskUrl, setSelectedTaskUrl] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [showSocial, setShowSocial] = useState(false);
+  const [social, setSocial] = useState<SocialLinks>({});
 
   if (isLoading) {
     return (
@@ -43,10 +49,16 @@ export function DashboardPage() {
 
   const handleSetupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!url.trim()) return;
-    const result = await createMonitor.mutateAsync({ url: url.trim(), cron_expr: "0 9 * * *", locale });
+    const site = normalizeUrl(url);
+    if (!site) return;
+    const result = await createMonitor.mutateAsync({
+      url: site,
+      cron_expr: "0 9 * * *",
+      locale,
+      social_links: cleanSocialLinks(social),
+    });
     if (result.task_id) {
-      handleTaskCreated(result.task_id, url.trim());
+      handleTaskCreated(result.task_id, site);
     }
   };
 
@@ -62,6 +74,7 @@ export function DashboardPage() {
 
         <GlobalOverview />
         <InsightBanner />
+        <AddCompanyForm onCreated={handleTaskCreated} />
 
 
         {projects.length <= 4 ? (
@@ -130,8 +143,9 @@ export function DashboardPage() {
           <div className="absolute -inset-1 bg-gradient-to-r from-brand-500 to-accent-dark rounded-[32px] blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
           <div className="relative flex items-center p-1.5 rounded-[28px] bg-bg-coffee border border-white/10 backdrop-blur-2xl shadow-2xl">
             <input
-              type="url"
+              {...urlInputProps}
               required
+              aria-label="Your website"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="yourbusiness.com"
@@ -152,6 +166,20 @@ export function DashboardPage() {
               )}
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowSocial((v) => !v)}
+            className="relative mt-5 inline-flex items-center gap-1 text-sm font-medium text-white/50 hover:text-white/80"
+          >
+            {showSocial ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            {t(showSocial ? "social.hideLinks" : "social.addLinks")}
+          </button>
+          {showSocial ? (
+            <div className="relative mt-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+              <SocialLinksFields value={social} onChange={setSocial} dark />
+              <p className="mt-3 text-left text-xs text-white/40">{t("social.autoHint")}</p>
+            </div>
+          ) : null}
         </form>
 
       </motion.div>

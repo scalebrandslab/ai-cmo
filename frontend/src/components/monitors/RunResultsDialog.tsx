@@ -14,6 +14,7 @@ import { useI18n } from "../../i18n";
 import { apiJson } from "../../api/client";
 import type { MonitorRun } from "../../types";
 import { utcDate } from "../../utils/time";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 const SEVERITY_STYLE: Record<string, string> = {
   critical: "bg-rose-50 text-rose-700 ring-rose-200",
@@ -38,6 +39,7 @@ export function RunResultsDialog({
   onClose: () => void;
 }) {
   const { t } = useI18n();
+  useEscapeKey(onClose);
   const isDone = run.status === "completed" || run.status === "failed";
   const { data: findings = [], isLoading: loadingFindings } = useTaskFindings(run.task_id, isDone);
   const { data: recommendations = [], isLoading: loadingRecs } = useTaskRecommendations(run.task_id, isDone);

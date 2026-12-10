@@ -24,7 +24,7 @@ from starlette.responses import StreamingResponse
 from aicmo import storage
 
 _HERE = Path(__file__).parent
-_SPA_DIR = _HERE.parent.parent.parent / "frontend" / "dist"  # <repo>/frontend/dist
+_SPA_DIR = _HERE.parent.parent / "frontend" / "dist"  # <repo>/frontend/dist
 
 app = FastAPI(title="AI-CMO Dashboard")
 app.mount("/static", StaticFiles(directory=str(_HERE / "static")), name="static")
@@ -994,6 +994,7 @@ async def _startup_runtime_services():
         run_graph_expansion_executor,
         run_report_executor,
         run_scan_executor,
+        run_sma_executor,
     )
     from aicmo.background.worker import get_background_worker
 
@@ -1001,6 +1002,7 @@ async def _startup_runtime_services():
     worker.register_executor("scan", run_scan_executor)
     worker.register_executor("report", run_report_executor)
     worker.register_executor("graph_expansion", run_graph_expansion_executor)
+    worker.register_executor("social_media_audit", run_sma_executor)
 
     await worker.start()
 
@@ -1115,6 +1117,9 @@ from aicmo.web.routers.chat import router as chat_router
 from aicmo.web.routers.events import router as events_router
 
 from aicmo.web.routers.graph import router as graph_router
+from aicmo.web.routers.growth import router as growth_router
+from aicmo.web.routers.social_media_audit import router as social_media_audit_router
+from aicmo.web.routers.x_connect import router as x_connect_router
 from aicmo.web.routers.insights import router as insights_router
 from aicmo.web.routers.keywords import router as keywords_router
 from aicmo.web.routers.monitors import router as monitors_router
@@ -1127,6 +1132,9 @@ from aicmo.web.routers.site import router as site_router
 from aicmo.web.routers.tasks import router as tasks_router
 
 app.include_router(projects_router)
+app.include_router(growth_router)
+app.include_router(social_media_audit_router)
+app.include_router(x_connect_router)
 app.include_router(graph_router)
 app.include_router(insights_router)
 app.include_router(keywords_router)

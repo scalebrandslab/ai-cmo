@@ -72,7 +72,7 @@ export function CampaignTimeline({ projectId }: { projectId: number }) {
   if (!campaigns || campaigns.length === 0) return null;
 
   return (
-    <div>
+    <section className="rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-sm">
       <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-zinc-800">
         <Rocket className="h-5 w-5 text-indigo-500" />
         {t("project.campaigns")}
@@ -122,6 +122,6 @@ export function CampaignTimeline({ projectId }: { projectId: number }) {
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

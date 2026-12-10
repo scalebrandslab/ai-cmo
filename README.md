@@ -2,6 +2,8 @@
 
 ## 📖 Documentation
 
+- **[High-Level Design](docs/HLD.md)** — architecture, components, key flows, deployment.
+- **[Low-Level Design](docs/LLD.md)** — modules, data model, API reference, feature internals.
 - **[Agent Orchestration Guide](AGENT_ORCHESTRATION.md)** — Learn how the 6-stage pipeline works and meet our specialist agents.
 
 ---
@@ -16,12 +18,12 @@ The easiest way to run AI-CMO is using Docker, which automatically builds and ru
    ```bash
    cp .env.example .env
    ```
-2. Add your API keys to the `.env` file (e.g., `OPENAI_API_KEY`).
+2. Add your API keys to the `.env` file: `OPENAI_API_KEY`, **or** `GOOGLE_AI_API_KEY` (Gemini). You can also enter keys later in the app's Settings. Never commit `.env`.
 3. Start the application:
    ```bash
    docker-compose up --build -d
    ```
-4. Access the web dashboard at `http://localhost:8080/app`.
+4. Open the app at `http://localhost:8080/workspace`.
 
 ### Local Development
 

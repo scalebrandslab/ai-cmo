@@ -1,7 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { getProject, getProjectSummary, getNextActions, pauseProject, resumeProject } from "../api/projects";
+import {
+  discoverSocialLinks,
+  getProject,
+  getProjectSummary,
+  getNextActions,
+  pauseProject,
+  resumeProject,
+  updateSocialLinks,
+} from "../api/projects";
 import type { NextAction } from "../api/projects";
-import type { ProjectSummary } from "../types";
+import type { ProjectSummary, SocialLinks } from "../types";
 
 export function useProject(id: number) {
   return useQuery({
@@ -36,5 +44,30 @@ export function useSetProjectPause() {
     onSuccess: (_, { id }) => {
       qc.invalidateQueries({ queryKey: ["project-summary", id] });
     },
+  });
+}
+
+function useInvalidateProject() {
+  const qc = useQueryClient();
+  return (id: number) => {
+    qc.invalidateQueries({ queryKey: ["project-summary", id] });
+    qc.invalidateQueries({ queryKey: ["project", id] });
+    qc.invalidateQueries({ queryKey: ["projects"] });
+  };
+}
+
+export function useUpdateSocialLinks() {
+  const invalidate = useInvalidateProject();
+  return useMutation({
+    mutationFn: ({ id, links }: { id: number; links: SocialLinks }) => updateSocialLinks(id, links),
+    onSuccess: (_, { id }) => invalidate(id),
+  });
+}
+
+export function useDiscoverSocialLinks() {
+  const invalidate = useInvalidateProject();
+  return useMutation({
+    mutationFn: (id: number) => discoverSocialLinks(id),
+    onSuccess: (_, id) => invalidate(id),
   });
 }

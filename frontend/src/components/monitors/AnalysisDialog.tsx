@@ -31,6 +31,7 @@ import type {
   TaskArtifactOpportunity,
   TaskArtifactStageCard,
 } from "../../types";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 const STAGE_CONFIG: Record<string, { icon: typeof Search; labelKey: TranslationKey }> = {
   context_build: { icon: Search, labelKey: "analysis.stageContextBuild" },
@@ -434,6 +435,7 @@ export function AnalysisDialog({
   onClose: () => void;
 }) {
   const { data: task } = useTaskPoll(taskId);
+  useEscapeKey(onClose);
   const isDone = task?.status === "completed" || task?.status === "failed";
   const { data: artifacts } = useTaskArtifacts(taskId, !!taskId, !isDone);
   const { t } = useI18n();
@@ -549,7 +551,7 @@ export function AnalysisDialog({
         <div id="analysis-scroll" className="flex-1 space-y-6 overflow-y-auto px-6 py-4">
           {!isDone && !isStale && (
             <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-[radial-gradient(circle_at_top,_rgba(99,102,241,0.12),_transparent_42%),linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-sm">
-              <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-indigo-500">
                     {t("analysis.progressTitle")}
@@ -597,7 +599,7 @@ export function AnalysisDialog({
                   </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
                   {[
                     { title: t("welcome.featureSeo"), desc: t("welcome.featureSeoDesc") },
                     { title: t("welcome.featureGeo"), desc: t("welcome.featureGeoDesc") },
@@ -622,7 +624,7 @@ export function AnalysisDialog({
                   <p className="mt-2 text-sm leading-6 text-amber-900">
                     {t("analysis.limitedModeDesc")}
                   </p>
-                  <div className="mt-3 grid gap-3 md:grid-cols-2">
+                  <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
                     <div className="rounded-2xl bg-white/80 p-3">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                         {t("analysis.limitedModeWorks")}
@@ -647,7 +649,7 @@ export function AnalysisDialog({
                 <Sparkles size={14} className="text-indigo-500" />
                 <h3 className="text-sm font-semibold text-slate-900">{t("analysis.resultsArriving")}</h3>
               </div>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {livePreviewCards.map((card) => (
                   <div
                     key={card.key}
@@ -699,7 +701,7 @@ export function AnalysisDialog({
                 </div>
               </div>
 
-              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <SummaryMetric
                   label={t("analysis.keyFindings")}
                   value={artifacts.overview.findings_count}
@@ -714,7 +716,7 @@ export function AnalysisDialog({
                 />
               </div>
 
-              <div className="mt-5 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+              <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_0.8fr]">
                 <div className="rounded-2xl bg-white/80 p-4 ring-1 ring-inset ring-slate-200/70">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                     {t("analysis.focusAreas")}
@@ -793,7 +795,7 @@ export function AnalysisDialog({
                   {t("analysis.clusterGaps")}
                 </h3>
               </div>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {topClusters.map((cluster) => (
                   <ClusterCard
                     key={cluster.name}
@@ -846,7 +848,7 @@ export function AnalysisDialog({
                 </span>
                 <div className="h-px flex-1 bg-slate-100" />
               </div>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {displayedStageCards.map((card) => {
                   const labelKey = STAGE_CONFIG[card.stage]?.labelKey;
                   return (

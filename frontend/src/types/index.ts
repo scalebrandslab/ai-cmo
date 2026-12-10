@@ -1,8 +1,13 @@
+export const SOCIAL_PLATFORMS = ["linkedin", "x", "reddit", "instagram", "youtube"] as const;
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+export type SocialLinks = Partial<Record<SocialPlatform, string>>;
+
 export interface Project {
   id: number;
   brand_name: string;
   url: string;
   category: string;
+  social_links?: SocialLinks;
   latest?: LatestScans;
   latest_monitoring?: MonitoringSummary | null;
   latest_reports?: LatestReports;
@@ -429,6 +434,13 @@ export interface AISettings {
   // Twitter
   twitter_configured: boolean;
   twitter_api_key_masked: string;
+  twitter_bearer_set?: boolean;
+  twitter_bearer_masked?: string;
+  x_oauth_app_configured?: boolean;
+  x_client_id_masked?: string;
+  // LinkedIn app (Social Media Audit)
+  linkedin_app_configured?: boolean;
+  linkedin_client_id_masked?: string;
   // GEO
   anthropic_key_set: boolean;
   anthropic_key_masked: string;

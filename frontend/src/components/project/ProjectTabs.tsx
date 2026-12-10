@@ -15,7 +15,7 @@ const TAB_GROUPS: Array<{
 
   {
     titleKey: "project.tabGroupDecide",
-    step: 2,
+    step: 1,
     accent: "border-amber-200 text-amber-600",
     accentBg: "bg-amber-50/60",
     activeBg: "bg-amber-600 text-white shadow-sm shadow-amber-200",
@@ -26,12 +26,25 @@ const TAB_GROUPS: Array<{
   },
   {
     titleKey: "project.tabGroupExecute",
-    step: 3,
+    step: 2,
     accent: "border-emerald-200 text-emerald-600",
     accentBg: "bg-emerald-50/60",
     activeBg: "bg-emerald-600 text-white shadow-sm shadow-emerald-200",
     tabs: [
       { path: "/brand-kit", labelKey: "project.brandKit" },
+    ],
+  },
+  {
+    titleKey: "project.tabGroupGrow",
+    step: 3,
+    accent: "border-indigo-200 text-indigo-600",
+    accentBg: "bg-indigo-50/60",
+    activeBg: "bg-indigo-600 text-white shadow-sm shadow-indigo-200",
+    tabs: [
+      { path: "/social", labelKey: "project.socialAudit" },
+      { path: "/replies", labelKey: "project.replies" },
+      { path: "/linkedin", labelKey: "project.linkedin" },
+      { path: "/blogs", labelKey: "project.blogs" },
     ],
   },
 ];
@@ -57,8 +70,8 @@ export function ProjectTabs({ projectId }: { projectId: number }) {
         </Link>
       </div>
 
-      {/* Three-step navigation */}
-      <div className="grid gap-3 xl:grid-cols-3">
+      {/* Step navigation */}
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
         {TAB_GROUPS.map((group) => (
           <div
             key={group.titleKey}

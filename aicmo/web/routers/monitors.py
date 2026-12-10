@@ -99,6 +99,7 @@ async def api_v1_create_monitor(request: Request):
         locale=locale,
         cron_expr=body.get("cron_expr", "0 9 * * *"),
         keywords=body.get("keywords"),
+        social_links=body.get("social_links") if isinstance(body.get("social_links"), dict) else None,
     )
     # Auto-trigger: AI analysis (extract brand/category/keywords) + first scan
     task = await _enqueue_scan_task(

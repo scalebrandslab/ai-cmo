@@ -1,4 +1,5 @@
 import { useParams } from "react-router";
+import { ChevronDown } from "lucide-react";
 import { useProjectSummary } from "../hooks/useProject";
 import { LoadingSpinner } from "../components/common/LoadingSpinner";
 import { ErrorAlert } from "../components/common/ErrorAlert";
@@ -53,19 +54,18 @@ export function ProjectPage() {
           <ScorePanel latest={latest} previous={previous} latestMonitoring={latest_monitoring} />
         </section>
 
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
           <section className="rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-sm">
             <ActionFeed projectId={projectId} />
           </section>
 
           <div className="space-y-6">
-            <section className="rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-sm">
-              <CampaignTimeline projectId={projectId} />
-            </section>
+            <CampaignTimeline projectId={projectId} />
 
             <details className="group rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-sm">
-              <summary className="cursor-pointer text-sm font-semibold text-slate-500 transition hover:text-slate-700">
-                Scan History ▾
+              <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-slate-600 transition hover:text-slate-900 [&::-webkit-details-marker]:hidden">
+                {t("project.scanHistory")}
+                <ChevronDown size={16} className="text-slate-400 transition-transform group-open:rotate-180" />
               </summary>
               <div className="mt-4">
                 <ScanHistoryTable latest={latest} />

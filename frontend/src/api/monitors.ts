@@ -1,5 +1,5 @@
 import { apiJson } from "./client";
-import type { Monitor, MonitorRun, TaskRecord } from "../types";
+import type { Monitor, MonitorRun, SocialLinks, TaskRecord } from "../types";
 
 export function listMonitors(): Promise<Monitor[]> {
   return apiJson<Monitor[]>("/monitors");
@@ -9,7 +9,14 @@ export function createMonitor(data: {
   url: string;
   locale?: string;
   cron_expr?: string;
-}): Promise<{ project_id: number; monitor_id: number; keywords_added: string[]; task_id?: string }> {
+  social_links?: SocialLinks;
+}): Promise<{
+  project_id: number;
+  monitor_id: number;
+  keywords_added: string[];
+  social_links: SocialLinks;
+  task_id?: string;
+}> {
   return apiJson("/monitors", {
     method: "POST",
     body: JSON.stringify(data),

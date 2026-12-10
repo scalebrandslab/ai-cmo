@@ -45,6 +45,10 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 _MODEL_DEFAULT = "gpt-5.4"
+# Gemini via Google's OpenAI-compatible endpoint. Used automatically when no
+# OPENAI_API_KEY is set but GEMINI_API_KEY / GOOGLE_AI_API_KEY is.
+_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+_GEMINI_MODEL_DEFAULT = "gemini-3.8-flash"
 _ENV_PRIORITY_KEYS = frozenset({
     "OPENAI_API_KEY",
     "OPENAI_BASE_URL",
@@ -162,10 +166,7 @@ async def get_openai_client() -> Any:
     """
     from openai import AsyncOpenAI
 
-    api_key = await get_key_async("OPENAI_API_KEY")
-    base_url = await get_key_async("OPENAI_BASE_URL")
-
-    base_url = normalize_base_url(base_url)
+    api_key, base_url, _ = await _resolve_provider()
 
     model = await get_model()
     logger.debug("LLM client: model=%s, base_url=%s", model, base_url or "OpenAI Default")
@@ -174,6 +175,27 @@ async def get_openai_client() -> Any:
         api_key=api_key,
         base_url=base_url or None,
     )
+
+
+async def _gemini_key() -> str | None:
+    return (await get_key_async("GEMINI_API_KEY")) or (await get_key_async("GOOGLE_AI_API_KEY"))
+
+
+async def _resolve_provider() -> tuple[str | None, str | None, str]:
+    """Return (api_key, base_url, default_model). OpenAI (or OPENAI_BASE_URL gateway) first, then Gemini."""
+    openai_key = await get_key_async("OPENAI_API_KEY")
+    if openai_key:
+        return openai_key, normalize_base_url(await get_key_async("OPENAI_BASE_URL")), _MODEL_DEFAULT
+    gemini_key = await _gemini_key()
+    if gemini_key:
+        return gemini_key, _GEMINI_BASE_URL, _GEMINI_MODEL_DEFAULT
+    return None, normalize_base_url(await get_key_async("OPENAI_BASE_URL")), _MODEL_DEFAULT
+
+
+async def has_llm_key() -> bool:
+    """True when an OpenAI or Gemini key is configured."""
+    api_key, _, _ = await _resolve_provider()
+    return bool(api_key)
 
 
 def normalize_base_url(base_url: str | None) -> str | None:
@@ -200,13 +222,18 @@ def normalize_base_url(base_url: str | None) -> str | None:
 async def get_model(purpose: str = "default") -> str:
     """Get the model name for a given purpose.
 
-    Resolution: AICMO_MODEL_{PURPOSE} > AICMO_MODEL_DEFAULT > 'gpt-5.4'
+    Resolution: AICMO_MODEL_{PURPOSE} > AICMO_MODEL_DEFAULT > provider default
+    ('gpt-5.4' for OpenAI, 'gemini-3.8-flash' for Gemini)
     """
     if purpose and purpose != "default":
         specific = await get_key_async(f"AICMO_MODEL_{purpose.upper()}")
         if specific:
             return specific
-    return (await get_key_async("AICMO_MODEL_DEFAULT")) or _MODEL_DEFAULT
+    configured = await get_key_async("AICMO_MODEL_DEFAULT")
+    if configured:
+        return configured
+    _, _, provider_default = await _resolve_provider()
+    return provider_default
 
 
 # ---------------------------------------------------------------------------
@@ -329,9 +356,10 @@ async def chat_completion_messages(
     if api_key_override is not None or base_url_override is not None:
         from openai import AsyncOpenAI
 
+        default_key, default_base, _ = await _resolve_provider()
         client = AsyncOpenAI(
-            api_key=api_key_override if api_key_override is not None else await get_key_async("OPENAI_API_KEY"),
-            base_url=base_url_override if base_url_override is not None else await get_key_async("OPENAI_BASE_URL"),
+            api_key=api_key_override if api_key_override is not None else default_key,
+            base_url=base_url_override if base_url_override is not None else default_base,
         )
     else:
         client = await get_openai_client()
@@ -350,3 +378,50 @@ async def chat_completion_messages(
 
     resp = await _call_with_retry(make_coro, timeout=timeout)
     return _extract_content(resp)
+
+
+# ---------------------------------------------------------------------------
+# JSON helper — for features that need structured output
+# ---------------------------------------------------------------------------
+
+
+def extract_json(text: str) -> Any:
+    """Parse JSON from model output, tolerating markdown fences and surrounding prose."""
+    import json
+
+    cleaned = (text or "").strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```\w*\n?", "", cleaned)
+        cleaned = re.sub(r"\n?```$", "", cleaned).strip()
+    try:
+        return json.loads(cleaned)
+    except ValueError:
+        pass
+    starts = [i for i in (cleaned.find("{"), cleaned.find("[")) if i != -1]
+    if not starts:
+        raise ValueError("Model response contained no JSON")
+    start = min(starts)
+    end = max(cleaned.rfind("}"), cleaned.rfind("]"))
+    return json.loads(cleaned[start:end + 1])
+
+
+async def chat_json(system: str, user: str, *, temperature: float = 0.4, timeout: float | None = None) -> Any:
+    """Chat completion that must return JSON. Retries once if the reply doesn't parse."""
+    if not await has_llm_key():
+        raise LLMNotConfigured()
+    system = system.rstrip() + "\n\nRespond with valid JSON only. No markdown fences, no commentary."
+    last_error: Exception | None = None
+    for _ in range(2):
+        raw = await chat_completion(system, user, temperature=temperature, timeout=timeout)
+        try:
+            return extract_json(raw)
+        except ValueError as exc:
+            last_error = exc
+    raise ValueError(f"Model did not return valid JSON: {last_error}")
+
+
+class LLMNotConfigured(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__(
+            "No AI key configured. Add an OpenAI key or a Gemini key in Settings (or .env) and try again."
+        )

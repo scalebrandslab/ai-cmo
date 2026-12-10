@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from aicmo import storage
@@ -62,6 +62,32 @@ async def api_v1_project(project_id: int):
     if not project:
         return JSONResponse({"error": "Not found"}, status_code=404)
     return JSONResponse(project)
+
+
+@router.put("/projects/{project_id}/social-links")
+async def api_v1_update_social_links(project_id: int, request: Request):
+    body = await request.json()
+    links = body.get("social_links") if isinstance(body, dict) else None
+    if not isinstance(links, dict):
+        return JSONResponse({"error": "social_links must be an object"}, status_code=400)
+    saved = await storage.update_social_links(project_id, links)
+    if saved is None:
+        return JSONResponse({"error": "Not found"}, status_code=404)
+    return JSONResponse({"social_links": saved})
+
+
+@router.post("/projects/{project_id}/social-links/discover")
+async def api_v1_discover_social_links(project_id: int):
+    """Re-scan the website. Fills empty platforms only; never overwrites existing links."""
+    from aicmo.tools.social_links import discover_social_links, merge_social_links
+
+    project = await storage.get_project(project_id)
+    if not project:
+        return JSONResponse({"error": "Not found"}, status_code=404)
+    discovered = await discover_social_links(project["url"])
+    saved = await storage.update_social_links(project_id, merge_social_links(project["social_links"], discovered))
+    found_new = sorted(set(saved or {}) - set(project["social_links"]))
+    return JSONResponse({"social_links": saved or {}, "found_new": found_new})
 
 
 @router.delete("/projects/{project_id}")

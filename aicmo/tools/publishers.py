@@ -198,7 +198,7 @@ async def publish_reddit_reply_impl(
 # ---------------------------------------------------------------------------
 
 
-async def publish_tweet_impl(text: str, *, dry_run: bool = True) -> dict:
+async def publish_tweet_impl(text: str, *, dry_run: bool = True, in_reply_to: str | None = None) -> dict:
     """Publish (or preview) a tweet.
 
     Args:
@@ -208,10 +208,24 @@ async def publish_tweet_impl(text: str, *, dry_run: bool = True) -> dict:
         return {"ok": False, "error": f"Tweet too long: {len(text)} chars (max 280)"}
 
     if dry_run:
-        return {"ok": True, "dry_run": True, "preview": {"text": text, "length": len(text)}}
+        preview = {"text": text, "length": len(text)}
+        if in_reply_to:
+            preview["in_reply_to"] = in_reply_to
+        return {"ok": True, "dry_run": True, "preview": preview}
 
+    # Preferred: OAuth 2.0 user connection ("Connect X"). Required for X apps created from 2026-12-01.
+    from aicmo.tools import x_oauth
+
+    if await x_oauth.get_valid_token():
+        try:
+            posted = await x_oauth.post_tweet(text, in_reply_to=in_reply_to)
+        except x_oauth.XPostError as exc:
+            return {"ok": False, "error": str(exc), "error_code": exc.code}
+        return {"ok": True, "dry_run": False, **posted}
+
+    # Fallback: legacy OAuth 1.0a user keys (older X apps only).
     if not _HAS_TWEEPY:
-        return {"ok": False, "error": "tweepy not installed. pip install tweepy"}
+        return {"ok": False, "error": "X isn't connected. Click 'Connect X' first."}
 
     from aicmo import llm
     api_key = llm.get_key("TWITTER_API_KEY")
@@ -220,7 +234,7 @@ async def publish_tweet_impl(text: str, *, dry_run: bool = True) -> dict:
     access_secret = llm.get_key("TWITTER_ACCESS_SECRET")
 
     if not all([api_key, api_secret, access_token, access_secret]):
-        return {"ok": False, "error": "Twitter credentials not configured (TWITTER_API_KEY, TWITTER_API_SECRET, TWITTER_ACCESS_TOKEN, TWITTER_ACCESS_SECRET)"}
+        return {"ok": False, "error": "X isn't connected. Click 'Connect X' on the Reddit & X Replies page (or in Settings)."}
 
     try:
         client = tweepy.Client(
@@ -230,7 +244,7 @@ async def publish_tweet_impl(text: str, *, dry_run: bool = True) -> dict:
             access_token_secret=access_secret,
         )
         loop = asyncio.get_event_loop()
-        response = await loop.run_in_executor(None, partial(client.create_tweet, text=text))
+        response = await loop.run_in_executor(None, partial(client.create_tweet, text=text, in_reply_to_tweet_id=in_reply_to))
         tweet_id = response.data["id"]
         return {
             "ok": True,

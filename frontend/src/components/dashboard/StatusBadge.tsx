@@ -2,7 +2,7 @@ const COLORS = {
   green: "text-emerald-500",
   blue: "text-brand-500",
   purple: "text-brand-500",
-  gray: "text-slate-300",
+  gray: "text-slate-600",
   red: "text-rose-500",
 };
 

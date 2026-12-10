@@ -10,6 +10,7 @@ _APPROVAL_CHANNELS = {
     "reddit_post": "reddit",
     "reddit_reply": "reddit",
     "twitter_post": "twitter",
+    "twitter_reply": "twitter",
     "blog_post": "blog",
     "reddit_comment": "reddit",
 }
@@ -63,6 +64,9 @@ async def _preview_approval_payload(approval_type: str, payload: dict) -> tuple[
     elif approval_type == "twitter_post":
         _require_payload_fields(payload, "text")
         result = await publishers.publish_tweet_impl(payload["text"], dry_run=True)
+    elif approval_type == "twitter_reply":
+        _require_payload_fields(payload, "tweet_id", "text")
+        result = await publishers.publish_tweet_impl(payload["text"], dry_run=True, in_reply_to=payload["tweet_id"])
     elif approval_type in ("blog_post", "reddit_comment"):
         _require_payload_fields(payload, "body")
         result = {
@@ -95,6 +99,8 @@ async def _execute_approval_payload(approval_type: str, payload: dict) -> dict:
         )
     if approval_type == "twitter_post":
         return await publishers.publish_tweet_impl(payload["text"], dry_run=False)
+    if approval_type == "twitter_reply":
+        return await publishers.publish_tweet_impl(payload["text"], dry_run=False, in_reply_to=payload["tweet_id"])
     if approval_type in ("blog_post", "reddit_comment"):
         # Internal draft — store as campaign artifact, no external publish needed
         return await publishers.save_blog_draft_impl(payload)

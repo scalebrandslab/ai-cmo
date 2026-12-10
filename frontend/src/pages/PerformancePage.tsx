@@ -11,6 +11,7 @@ import { ErrorAlert } from "../components/common/ErrorAlert";
 import { ProjectHeader } from "../components/project/ProjectHeader";
 import { ProjectTabs } from "../components/project/ProjectTabs";
 import { useI18n } from "../i18n";
+import { normalizeUrl, urlInputProps } from "../utils/url";
 
 function StatCard({ icon: Icon, label, value, color }: {
   icon: React.ElementType;
@@ -62,7 +63,7 @@ export function PerformancePage() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
-      <ProjectHeader project={projectSummary.project} />
+      <ProjectHeader project={projectSummary.project} isPaused={projectSummary.is_paused} />
       <ProjectTabs projectId={projectId} />
       <div className="mb-8 flex items-center justify-between">
         <div>
@@ -94,7 +95,7 @@ export function PerformancePage() {
       {showForm && (
         <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
           <h3 className="text-sm font-semibold text-slate-800 mb-3">{t("perf.trackExternal")}</h3>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <select
               value={formData.platform}
               onChange={(e) => setFormData({ ...formData, platform: e.target.value })}
@@ -106,7 +107,8 @@ export function PerformancePage() {
               <option value="other">{t("perf.platformOther")}</option>
             </select>
             <input
-              type="url"
+              {...urlInputProps}
+              aria-label="URL"
               placeholder="https://..."
               value={formData.url}
               onChange={(e) => setFormData({ ...formData, url: e.target.value })}
@@ -137,7 +139,7 @@ export function PerformancePage() {
             <button
               disabled={!formData.url || addManual.isPending}
               onClick={() => {
-                addManual.mutate(formData, {
+                addManual.mutate({ ...formData, url: normalizeUrl(formData.url) }, {
                   onSuccess: () => {
                     setShowForm(false);
                     setFormData({ platform: "other", url: "", title: "", notes: "" });

@@ -3,6 +3,7 @@ import { Bot, Check, ExternalLink, MessageSquare, Send, X, Calendar } from "luci
 import { utcDate } from "../../utils/time";
 import type { ApprovalRecord } from "../../types";
 import { useI18n } from "../../i18n";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 interface ApprovalDetailModalProps {
   approval: ApprovalRecord | null;
@@ -49,6 +50,7 @@ export function ApprovalDetailModal({
   busy,
 }: ApprovalDetailModalProps) {
   const { t } = useI18n();
+  useEscapeKey(onClose, isOpen && !busy);
 
   if (!approval) return null;
 

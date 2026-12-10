@@ -2,7 +2,26 @@
 
 from __future__ import annotations
 
+import json
+
 from aicmo.storage._db import get_db
+
+SOCIAL_PLATFORMS = ("linkedin", "x", "reddit", "instagram", "youtube")
+_PROJECT_COLS = "id, brand_name, url, category, social_links"
+
+
+def _parse_social(raw: str | None) -> dict:
+    try:
+        data = json.loads(raw or "{}")
+    except (TypeError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {k: v for k, v in data.items() if k in SOCIAL_PLATFORMS and isinstance(v, str) and v}
+
+
+def _row_to_project(r) -> dict:
+    return {"id": r[0], "brand_name": r[1], "url": r[2], "category": r[3], "social_links": _parse_social(r[4])}
 
 
 async def ensure_project(brand_name: str, url: str, category: str) -> int:
@@ -48,18 +67,33 @@ async def update_project(project_id: int, brand_name: str | None = None, categor
         await db.close()
 
 
+async def update_social_links(project_id: int, links: dict) -> dict | None:
+    """Replace a project's social links. Empty values are dropped. Returns the saved links or None."""
+    clean = _parse_social(json.dumps({k: (v or "").strip() for k, v in (links or {}).items()}))
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "UPDATE projects SET social_links = ? WHERE id = ?",
+            (json.dumps(clean), project_id),
+        )
+        await db.commit()
+        return clean if cursor.rowcount else None
+    finally:
+        await db.close()
+
+
 async def get_project(project_id: int) -> dict | None:
     """Return project dict by id, or None."""
     db = await get_db()
     try:
         cursor = await db.execute(
-            "SELECT id, brand_name, url, category FROM projects WHERE id = ?",
+            f"SELECT {_PROJECT_COLS} FROM projects WHERE id = ?",
             (project_id,),
         )
         row = await cursor.fetchone()
         if not row:
             return None
-        return {"id": row[0], "brand_name": row[1], "url": row[2], "category": row[3]}
+        return _row_to_project(row)
     finally:
         await db.close()
 
@@ -68,9 +102,9 @@ async def list_projects() -> list[dict]:
     """Return all projects."""
     db = await get_db()
     try:
-        cursor = await db.execute("SELECT id, brand_name, url, category FROM projects")
+        cursor = await db.execute(f"SELECT {_PROJECT_COLS} FROM projects")
         rows = await cursor.fetchall()
-        return [{"id": r[0], "brand_name": r[1], "url": r[2], "category": r[3]} for r in rows]
+        return [_row_to_project(r) for r in rows]
     finally:
         await db.close()
 
@@ -80,11 +114,11 @@ async def find_projects_by_brand(brand_name: str) -> list[dict]:
     db = await get_db()
     try:
         cursor = await db.execute(
-            "SELECT id, brand_name, url, category FROM projects WHERE brand_name = ? COLLATE NOCASE",
+            f"SELECT {_PROJECT_COLS} FROM projects WHERE brand_name = ? COLLATE NOCASE",
             (brand_name,),
         )
         rows = await cursor.fetchall()
-        return [{"id": r[0], "brand_name": r[1], "url": r[2], "category": r[3]} for r in rows]
+        return [_row_to_project(r) for r in rows]
     finally:
         await db.close()
 
@@ -95,6 +129,10 @@ async def delete_project(project_id: int) -> bool:
     try:
         await db.execute("UPDATE chat_sessions SET project_id = NULL WHERE project_id = ?", (project_id,))
         await db.execute("DELETE FROM approvals WHERE project_id = ?", (project_id,))
+        # Growth features: social audits, LinkedIn topics, content (blogs / LinkedIn posts)
+        await db.execute("DELETE FROM social_audits WHERE project_id = ?", (project_id,))
+        await db.execute("DELETE FROM linkedin_topics WHERE project_id = ?", (project_id,))
+        await db.execute("DELETE FROM content_items WHERE project_id = ?", (project_id,))
         # Delete graph expansion data
         await db.execute("DELETE FROM graph_expansion_edges WHERE project_id = ?", (project_id,))
         await db.execute("DELETE FROM graph_expansion_nodes WHERE project_id = ?", (project_id,))

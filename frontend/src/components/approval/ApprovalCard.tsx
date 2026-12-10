@@ -114,7 +114,7 @@ export function ApprovalCard({
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.3fr_0.7fr]">
           <section className="rounded-[1.5rem] border border-slate-200/70 bg-white/80 p-6 shadow-inner">
             <div className="mb-4 flex items-center justify-between gap-3">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">

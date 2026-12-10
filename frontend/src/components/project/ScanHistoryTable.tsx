@@ -11,7 +11,7 @@ export function ScanHistoryTable({ latest }: { latest: LatestScans }) {
   ];
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-slate-50/50">
+    <div className="overflow-x-auto rounded-2xl bg-slate-50/50">
       <div className="px-6 py-5">
         <h3 className="font-semibold text-slate-900">{t("scan.latestScans")}</h3>
       </div>

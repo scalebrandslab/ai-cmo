@@ -1,5 +1,5 @@
 import { apiJson } from "./client";
-import type { Project, ProjectSummary } from "../types";
+import type { Project, ProjectSummary, SocialLinks } from "../types";
 
 export function listProjects(): Promise<Project[]> {
   return apiJson<Project[]>("/projects");
@@ -23,6 +23,17 @@ export function pauseProject(id: number): Promise<{ ok: boolean }> {
 
 export function resumeProject(id: number): Promise<{ ok: boolean }> {
   return apiJson(`/projects/${id}/resume`, { method: "POST" });
+}
+
+export function updateSocialLinks(id: number, social_links: SocialLinks): Promise<{ social_links: SocialLinks }> {
+  return apiJson(`/projects/${id}/social-links`, {
+    method: "PUT",
+    body: JSON.stringify({ social_links }),
+  });
+}
+
+export function discoverSocialLinks(id: number): Promise<{ social_links: SocialLinks; found_new: string[] }> {
+  return apiJson(`/projects/${id}/social-links/discover`, { method: "POST" });
 }
 
 export interface NextAction {

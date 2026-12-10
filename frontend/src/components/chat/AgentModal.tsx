@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Sparkles } from "lucide-react";
 import { AgentGrid } from "./AgentGrid";
 import { useI18n } from "../../i18n";
+import { useEscapeKey } from "../../hooks/useEscapeKey";
 
 export function AgentModal({
   isOpen,
@@ -15,6 +16,7 @@ export function AgentModal({
   projectName?: string | null;
 }) {
   const { t } = useI18n();
+  useEscapeKey(onClose, isOpen);
 
   return (
     <AnimatePresence>

@@ -294,7 +294,7 @@ function ReportSection({
           {extraAction}
         </div>
       </div>
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <ReportCard label={humanLabel} tooltip={humanTip} icon={User} report={human} allowDownload noReportText={noReportText} lowSampleText={lowSampleText} failedReportText={failedReportText} />
         <ReportCard label={agentLabel} tooltip={agentTip} icon={Bot} report={agent} noReportText={noReportText} lowSampleText={lowSampleText} failedReportText={failedReportText} />
       </div>
@@ -369,7 +369,7 @@ export function ReportsPage() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <ProjectHeader project={summary.project} />
+      <ProjectHeader project={summary.project} isPaused={summary.is_paused} />
       <ProjectTabs projectId={projectId} />
 
       <div className="space-y-6">
@@ -450,7 +450,7 @@ export function ReportsPage() {
           }
         />
 
-        <div className="grid gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <ReportHistory title={t("reports.strategicHistory")} reports={strategicHistory} latestLabel={t("reports.latest")} failedLabel={t("reports.failed")} />
           <ReportHistory title={t("reports.weeklyHistory")} reports={periodicHistory} latestLabel={t("reports.latest")} failedLabel={t("reports.failed")} />
         </div>

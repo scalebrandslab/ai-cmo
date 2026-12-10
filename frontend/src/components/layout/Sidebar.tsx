@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   CheckSquare,
+  Users,
   FolderOpen,
   Settings,
   X,
@@ -20,6 +21,7 @@ const NAV: { to: string; labelKey: TranslationKey; icon: typeof LayoutDashboard 
   { to: "/workspace", labelKey: "nav.dashboard", icon: LayoutDashboard },
   { to: "/approvals", labelKey: "nav.approvals", icon: CheckSquare },
   { to: "/chat", labelKey: "nav.aiChat", icon: MessageSquare },
+  { to: "/clients", labelKey: "nav.clients", icon: Users },
 ];
 
 export function Sidebar({

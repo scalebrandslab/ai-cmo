@@ -3,6 +3,7 @@ import { ExternalLink, MessageSquare, PauseCircle, PlayCircle } from "lucide-rea
 import type { Project } from "../../types";
 import { useI18n } from "../../i18n";
 import { useSetProjectPause } from "../../hooks/useProject";
+import { SocialLinksBar } from "./SocialLinksBar";
 
 export function ProjectHeader({ project, isPaused }: { project: Project; isPaused?: boolean }) {
   const { t } = useI18n();
@@ -29,6 +30,7 @@ export function ProjectHeader({ project, isPaused }: { project: Project; isPause
         >
           {project.url} <ExternalLink size={14} />
         </a>
+        <SocialLinksBar project={project} />
       </div>
 
       <div className="flex items-center gap-2 self-start">

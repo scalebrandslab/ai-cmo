@@ -117,7 +117,7 @@ export function GlobalOverview() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-5 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
           <SummaryCard
             label={t("command.changedToday")}
             value={data.projects_updated_today}
@@ -148,7 +148,7 @@ export function GlobalOverview() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
         <MetricCard
           icon={Search}
           label={t("overview.avgSeo")}

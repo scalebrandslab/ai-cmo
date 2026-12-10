@@ -20,6 +20,11 @@ export function saveSettings(data: {
   TWITTER_API_SECRET?: string;
   TWITTER_ACCESS_TOKEN?: string;
   TWITTER_ACCESS_SECRET?: string;
+  TWITTER_BEARER_TOKEN?: string;
+  X_CLIENT_ID?: string;
+  X_CLIENT_SECRET?: string;
+  LINKEDIN_CLIENT_ID?: string;
+  LINKEDIN_CLIENT_SECRET?: string;
   // GEO
   ANTHROPIC_API_KEY?: string;
   GOOGLE_AI_API_KEY?: string;

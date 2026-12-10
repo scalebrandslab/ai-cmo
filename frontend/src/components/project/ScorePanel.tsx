@@ -16,7 +16,7 @@ export function ScorePanel({
   const { t } = useI18n();
 
   return (
-    <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
       <StatusBadge
         label={t("score.seoScore")}
         value={

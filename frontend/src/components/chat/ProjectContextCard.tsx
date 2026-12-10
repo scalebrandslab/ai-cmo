@@ -155,7 +155,7 @@ export function ProjectContextCard({
       </div>
 
       {/* Keywords & Competitors */}
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {keywords.length > 0 && (
           <div className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
             <div className="mb-2 flex items-center gap-1.5">

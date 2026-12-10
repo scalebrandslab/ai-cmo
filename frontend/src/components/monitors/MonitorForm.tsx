@@ -5,6 +5,7 @@ import { ScheduleSelector } from "./ScheduleSelector";
 import { getEffectiveKeyStatus } from "../../api/userKeys";
 import { useSettings } from "../../hooks/useSettings";
 import { SettingsDialog } from "../settings/SettingsDialog";
+import { normalizeUrl, urlInputProps } from "../../utils/url";
 
 export function MonitorForm({
   onSubmit,
@@ -23,8 +24,9 @@ export function MonitorForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!url.trim()) return;
-    await onSubmit({ url: url.trim(), cron_expr: cronExpr });
+    const site = normalizeUrl(url);
+    if (!site) return;
+    await onSubmit({ url: site, cron_expr: cronExpr });
     setUrl("");
   };
 
@@ -45,8 +47,9 @@ export function MonitorForm({
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              type="url"
+              {...urlInputProps}
               required
+              aria-label={t("monitorForm.urlPlaceholder")}
               placeholder={t("monitorForm.urlPlaceholder")}
               className="flex-1 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm shadow-sm transition-shadow placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
             />
@@ -88,7 +91,7 @@ export function MonitorForm({
                   <p className={`mt-2 text-xs ${keysReady ? "text-emerald-800/70" : "text-amber-800/70"}`}>
                     {t("onboarding.privacyHint")}
                   </p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="rounded-2xl bg-white/80 px-3 py-3">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                         {t(keysReady ? "onboarding.fullModeTitle" : "onboarding.limitedModeWorksTitle")}

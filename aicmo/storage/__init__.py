@@ -154,6 +154,7 @@ from aicmo.storage.projects import (
     get_project,
     list_projects,
     update_project,
+    update_social_links,
 )
 
 # --- Reports ---
@@ -250,7 +251,7 @@ __all__ = [
     # _db
     "_DB_PATH", "_SCHEMA", "_SCHEMA_READY_FOR", "ensure_db", "get_db",
     # projects
-    "ensure_project", "update_project", "get_project", "list_projects",
+    "ensure_project", "update_project", "update_social_links", "get_project", "list_projects",
     "find_projects_by_brand", "delete_project",
     # scans
     "save_seo_scan", "save_geo_scan", "save_community_scan",

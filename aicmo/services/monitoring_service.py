@@ -21,9 +21,19 @@ async def create_monitor(
     locale: str = "en",
     cron_expr: str = "0 9 * * *",
     keywords: list[str] | None = None,
+    social_links: dict | None = None,
+    discover_social: bool = True,
 ) -> dict:
-    """Create monitor + project + keywords. Returns {project_id, monitor_id, keywords_added}."""
+    """Create monitor + project + keywords + social links.
+
+    Returns {project_id, monitor_id, keywords_added, social_links}.
+    Links typed in by the user win; discovery on the website fills the rest.
+    """
+    from aicmo.tools.social_links import discover_social_links, merge_social_links
+
     project_id = await storage.ensure_project(brand, url, category)
+    discovered = await discover_social_links(url) if discover_social else {}
+    saved_links = await storage.update_social_links(project_id, merge_social_links(social_links, discovered))
     job_id = await storage.add_scheduled_job(project_id, job_type, locale, cron_expr)
     await _sync_runtime_job(job_id)
     kw_added: list[str] = []
@@ -34,7 +44,12 @@ async def create_monitor(
             kw_added.append(kw)
             if kw_id:
                 await storage.seed_node_if_expansion_exists(project_id, "keyword", kw_id, priority=80)
-    return {"project_id": project_id, "monitor_id": job_id, "keywords_added": kw_added}
+    return {
+        "project_id": project_id,
+        "monitor_id": job_id,
+        "keywords_added": kw_added,
+        "social_links": saved_links or {},
+    }
 
 
 async def remove_monitor(job_id: int) -> bool:

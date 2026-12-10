@@ -13,6 +13,7 @@ export const en = {
   "nav.approvals": "Review & Publish",
   "nav.monitors": "Monitors",
   "nav.aiChat": "AI Chat",
+  "nav.clients": "Clients",
   "nav.projects": "Projects",
 
   // Auth
@@ -58,6 +59,11 @@ export const en = {
   "project.tabGroupObserve": "Observe",
   "project.tabGroupDecide": "Decide",
   "project.tabGroupExecute": "Execute",
+  "project.tabGroupGrow": "Grow",
+  "project.socialAudit": "Social Audit",
+  "project.replies": "Reddit & X Replies",
+  "project.linkedin": "LinkedIn",
+  "project.blogs": "Blogs",
   "project.commandTitle": "Project command center",
   "project.commandSubtitle": "Orient around the latest changes, the highest-leverage decisions, and the next moves your agents recommend.",
   "project.commandChangedText": "{{count}} monitoring surfaces were refreshed in the latest 24 hours.",
@@ -80,6 +86,7 @@ export const en = {
 
   // Campaigns
   "project.campaigns": "Campaign Runs",
+  "project.scanHistory": "Scan History",
   "project.artifacts": "artifacts",
 
   // Global Overview
@@ -285,6 +292,19 @@ export const en = {
   "settings.twitterAccessToken": "Access Token",
   "settings.twitterAccessSecret": "Access Token Secret",
   "settings.twitterHint": "Create an app at developer.twitter.com with Read and Write permissions.",
+  "settings.twitterBearer": "Bearer Token (optional, for the Social Media Audit)",
+  "settings.twitterBearerSet": "Bearer token saved",
+  "settings.xClientId": "OAuth 2.0 Client ID (for posting)",
+  "settings.xClientSecret": "OAuth 2.0 Client Secret",
+  "settings.xOauthSet": "X OAuth 2.0 app saved",
+  "settings.xOauthHint": "Needed to post from apps created on or after Dec 1, 2026. In the X app, set up User authentication (Web app, Read and write) with callback http://127.0.0.1:8080/api/v1/x/callback, then click Connect X on the Reddit & X Replies page.",
+  "settings.twitterBearerHint": "Reads public X metrics for audits. Reading needs a paid X API tier; the free tier is heavily rate-limited.",
+  "settings.linkedinSection": "LinkedIn (Social Media Audit)",
+  "settings.linkedinClientId": "Client ID",
+  "settings.linkedinClientSecret": "Client Secret",
+  "settings.linkedinConfigured": "LinkedIn app configured",
+  "settings.linkedinNotConfigured": "LinkedIn app not configured",
+  "settings.linkedinHint": "Create an app at developer.linkedin.com with the Community Management API, add the redirect URL http://localhost:8080/api/v1/linkedin/callback, then click Connect LinkedIn on the audit page.",
   "settings.twitterConfigured": "Twitter connected",
   "settings.twitterNotConfigured": "Twitter not connected",
 
@@ -794,6 +814,26 @@ export const en = {
   // Project Header
   "projectHeader.resume": "Resume",
   "projectHeader.pause": "Pause",
+
+  // Social links
+  "social.linkedin": "LinkedIn",
+  "social.x": "X",
+  "social.reddit": "Reddit",
+  "social.instagram": "Instagram",
+  "social.youtube": "YouTube",
+  "social.addLinks": "Add social links (optional)",
+  "social.hideLinks": "Hide social links",
+  "social.autoHint": "Leave blank and we'll look for them on the website.",
+  "social.none": "No social accounts yet.",
+  "social.edit": "Edit",
+  "social.save": "Save",
+  "social.cancel": "Cancel",
+  "social.discover": "Find on website",
+  "social.discovering": "Searching...",
+  "social.foundNew": "Found {{count}} new account(s).",
+  "social.foundNone": "No new accounts found on the website.",
+  "social.addCompany": "Add company",
+  "social.addCompanyTitle": "Add another company",
 
   // Approval Card extras
   "approval.replyTo": "Reply to {{id}}",
